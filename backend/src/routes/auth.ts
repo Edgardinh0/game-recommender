@@ -59,7 +59,7 @@ router.post('/api/auth/login', async(req, res) => {
             return res.status(400).json({error: 'Input username and password'})
         }
 
-        const selectQuery = 'SELECT password_hash, id FROM users WHERE username = $1'
+        const selectQuery = 'SELECT password_hash, id, test_profile_vector FROM users WHERE username = $1'
         const result = await pool.query(selectQuery, [username])
         
         // Check if username exists
@@ -70,7 +70,7 @@ router.post('/api/auth/login', async(req, res) => {
         // Check that passwords match
         if (await bcrypt.compare(password, result.rows[0].password_hash)) {
             const token = jwt.sign({userId: result.rows[0].id, username: username}, process.env.JWT_SECRET as string)
-            return res.json({token: token, user: {username: username, userId: result.rows[0].id}})
+            return res.json({token: token, user: {username: username, userId: result.rows[0].id, test_profile_vector: result.rows[0].test_profile_vector}})
         } else {
             return res.status(401).json({error: 'Invalid password'})
         }

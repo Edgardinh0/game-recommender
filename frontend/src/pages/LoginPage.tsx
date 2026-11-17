@@ -4,10 +4,11 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import api from '../api/client'
-import { AxiosError } from 'axios'
+import axios, { AxiosError } from 'axios'
 import { Link } from '@tanstack/react-router'
 import { useNavigate } from '@tanstack/react-router'
 import { useAuthStore } from '../stores/AuthStore'
+import { useUserInfoStore } from '../stores/UserInfoStore'
 import cn from '../utils/cn'
 
 const LoginUserSchema = z.object({
@@ -29,19 +30,27 @@ export default function LoginPage() {
 
     const updateToken = useAuthStore((token) => token.updateToken)
 
+    const setUsername = useUserInfoStore((username) => username.setUsername)
+
+    const setTestVector = useUserInfoStore((testVector) => testVector.setTestVector)
+
     const [serverError, setServerError] = useState(false)
 
     async function loginUser(data: {username: string, password: string}) {
         const result = await api.post('/api/auth/login', data)
-        return result.data.token
+        console.log('Login successful', result.data.token, result.data.user.username, result.data.user.test_profile_vector)
+        updateToken(result.data.token)
+        setUsername(result.data.user.username)
+        if (result.data.user.testVector) {
+            setTestVector(result.data.user.testVector)
+        }
     }
 
     const mutation = useMutation({
         mutationFn: loginUser,
-        onSuccess: (data) => {
-            updateToken(data)
+        onSuccess: () => {
             navigate({
-                to: '/'
+                to: '/questions'
             })
         },
         onError: (error: AxiosError<{ error?: string }>) => {
