@@ -82,14 +82,14 @@ export default function RegisterPage() {
                     <div className={cn('text-red-600 min-h-6', {'opacity-0': !formState.errors.confirmPassword})}>{formState.errors.confirmPassword?.message}</div>
                 </div>
                 <div className='flex flex-col gap-1'>
-                    <button type='submit' className='cursor-pointer w-fit self-center text-zinc-100 border rounded-md p-2 hover:outline-none hover:ring-2 hover:ring-violet-600'>Register</button>
+                    <button type='submit' className='custom-btn'>Register</button>
                     <div className={cn('text-red-600 min-h-6', {'opacity-0': !serverError})}>Internal server error</div>
                 </div>
             </form>
             <div className='flex flex-col items-center gap-3'>
                 <span>Already registered? Log in</span>
                 <Link to='/login'>
-                    <button className='cursor-pointer w-fit self-center text-zinc-100 border rounded-md p-2 hover:outline-none hover:ring-2 hover:ring-violet-600'>Log in</button>
+                    <button className='custom-btn'>Log in</button>
                 </Link>
             </div>
         </div>

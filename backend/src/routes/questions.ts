@@ -68,7 +68,7 @@ router.post('/api/test/submit', checkJwt, async (req, res) => {
         
         console.log('Motivator scores:', motivatorScores)
         
-        // TODO: Получить векторы мотиваторов из БД
+        // Получить векторы мотиваторов из БД
         const motivatorVectorsQuery = await pool.query(`SELECT motivator_name, motivator_vector::text FROM motivator_profiles`)
         let motivatorVectors = motivatorVectorsQuery.rows
 
@@ -76,10 +76,10 @@ router.post('/api/test/submit', checkJwt, async (req, res) => {
             motivator.motivator_vector = JSON.parse(motivator.motivator_vector)
         }
 
-        // TODO: Вычислить итоговый вектор
+        // Вычислить итоговый вектор
         const testVector = calculateResultVector(motivatorScores, motivatorVectors)
          
-        // TODO: Сохранить в users
+        // Сохранить в users
         const testVectorPG = `[${testVector.join(',')}]`
 
         const updateQuery = `UPDATE users SET test_profile_vector = $1, motivator_scores = $2 WHERE id = $3`

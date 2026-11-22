@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import api from '../api/client'
-import axios, { AxiosError } from 'axios'
+import { AxiosError } from 'axios'
 import { Link } from '@tanstack/react-router'
 import { useNavigate } from '@tanstack/react-router'
 import { useAuthStore } from '../stores/AuthStore'
@@ -44,14 +44,22 @@ export default function LoginPage() {
         if (result.data.user.testVector) {
             setTestVector(result.data.user.testVector)
         }
+
+        return result.data.user.testVector
     }
 
     const mutation = useMutation({
         mutationFn: loginUser,
-        onSuccess: () => {
-            navigate({
-                to: '/questions'
-            })
+        onSuccess: (data) => {
+            if (data) {
+                navigate({
+                    to: '/'
+                })
+            } else {
+                navigate({
+                    to: '/questions'
+                })
+            }
         },
         onError: (error: AxiosError<{ error?: string }>) => {
             if (error.response) {
@@ -79,13 +87,13 @@ export default function LoginPage() {
                 <div className={cn('text-red-600 min-h-6', {'opacity-0': !errors.username})}>{errors.username?.message}</div>
                 <input {...register('password')} type='password' placeholder='password' className='placeholder-zinc-400 border rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-violet-600'></input>
                 <div className={cn('text-red-600 min-h-6', {'opacity-0': !errors.password})}>{errors.password?.message}</div>
-                <button type='submit' className='cursor-pointer w-fit self-center text-zinc-100 border rounded-md p-2 hover:outline-none hover:ring-2 hover:ring-violet-600'>Login</button>
+                <button type='submit' className='custom-btn'>Login</button>
                 <div className={cn('text-red-600 min-h-6', {'opacity-0': !serverError})}>Internal server error</div>
             </form>
             <div className='flex flex-col items-center gap-3'>
                 <span>Not registered yet?</span>
                 <Link to='/register'>
-                    <button className='cursor-pointer w-fit self-center text-zinc-100 border rounded-md p-2 hover:outline-none hover:ring-2 hover:ring-violet-600'>Register</button>
+                    <button className='custom-btn'>Register</button>
                 </Link>
             </div>
         </div>
