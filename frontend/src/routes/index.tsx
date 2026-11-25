@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useUserInfoStore } from '../stores/UserInfoStore'
 
 
 export const Route = createFileRoute('/')({
@@ -6,5 +7,7 @@ export const Route = createFileRoute('/')({
 })
 
 function Index() {
-  
+  const {testVector} = useUserInfoStore()
+
+  return <div>{testVector}</div>
 }
