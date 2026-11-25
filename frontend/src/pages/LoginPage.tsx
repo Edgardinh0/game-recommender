@@ -38,19 +38,18 @@ export default function LoginPage() {
 
     async function loginUser(data: {username: string, password: string}) {
         const result = await api.post('/api/auth/login', data)
-        console.log('Login successful', result.data.token, result.data.user.username, result.data.user.test_profile_vector)
         updateToken(result.data.token)
         setUsername(result.data.user.username)
-        if (result.data.user.testVector) {
-            setTestVector(result.data.user.testVector)
+        if (result.data.user.test_profile_vector) {
+            setTestVector(result.data.user.test_profile_vector)
         }
-
-        return result.data.user.testVector
+        return result.data.user.test_profile_vector
     }
 
     const mutation = useMutation({
         mutationFn: loginUser,
         onSuccess: (data) => {
+            
             if (data) {
                 navigate({
                     to: '/'

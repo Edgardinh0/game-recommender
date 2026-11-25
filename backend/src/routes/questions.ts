@@ -36,7 +36,7 @@ router.post('/api/test/submit', checkJwt, async (req, res) => {
         const questions = await getQuestions()
         const { answers } = req.body
         const user = (req as any).userId
-        const questionsId = answers.map((q: any) => q.question_id)
+        const questionsId = answers.map((q: any) => q.q_id)
         
         // Валидация количества ответов
         if (answers.length !== questions.length) {
@@ -66,7 +66,6 @@ router.post('/api/test/submit', checkJwt, async (req, res) => {
         // Вычисляем проценты
         const motivatorScores = calculateMotivatorScores(motivMap)
         
-        console.log('Motivator scores:', motivatorScores)
         
         // Получить векторы мотиваторов из БД
         const motivatorVectorsQuery = await pool.query(`SELECT motivator_name, motivator_vector::text FROM motivator_profiles`)

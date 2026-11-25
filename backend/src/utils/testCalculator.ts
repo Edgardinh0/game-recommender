@@ -9,9 +9,9 @@ export function normalizeToPercent(average: number): number {
 
 export function groupAnswersByMotivator(answers: any[], motivators: any[]): Map<string, number[]> {
     const motivMap = new Map<string, number[]>()
-    
+
     for (const ans of answers) {
-        const motivator = motivators.find(m => m.id === ans.question_id)
+        const motivator = motivators.find(m => m.id === ans.q_id)
         if (!motivator) continue
         
         if (!motivMap.has(motivator.target_motivator)) {

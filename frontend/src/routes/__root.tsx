@@ -1,12 +1,19 @@
-import { createRootRoute, Outlet, redirect } from '@tanstack/react-router'
+import { createRootRoute, Outlet, redirect, useLocation } from '@tanstack/react-router'
 import { useAuthStore } from '../stores/AuthStore'
 import PageNotFound from '../components/ui/PageNotFound'
+import NavBar from '../components/ui/NavBar'
 
-const RootLayout = () => (
-  <div className='bg-zinc-950 text-zinc-100'>
-    <Outlet />
-  </div>
-)
+const RootLayout = () => {
+  const location = useLocation()
+  const showNavbar = location.pathname !== '/login' && location.pathname !== '/register' && location.pathname !== '/questions'
+
+  return (
+    <div className='bg-zinc-950 min-h-screen text-zinc-100 flex flex-col gap-3'>
+      {showNavbar && <NavBar />}
+      <Outlet />
+    </div> 
+  )
+}
 
 export const Route = createRootRoute({ 
   beforeLoad: ({location}) => {

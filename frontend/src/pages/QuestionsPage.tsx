@@ -26,7 +26,16 @@ export default function QuestionsPage() {
     }
 
     async function sendAnswers() {
-        await api.post('/api/test/submit', answers)
+        const answersArray = Object.entries(answers).map(([questionsId, rating]) => ({
+            q_id: Number(questionsId),
+            score: Number(rating)
+        }))
+        console.log(answersArray)
+        await api.post('/api/test/submit', {answers: answersArray})
+    }
+
+    function submitAnswers() {
+        mutation.mutate()
     }
 
     function getNextQuestion(questionId: number, rating: number) {
@@ -63,8 +72,9 @@ export default function QuestionsPage() {
         {!testActive && <button className="custom-btn" onClick={() => setTestActive(true)}>Start the Test</button>}
         {isLoading && <Loading />}
         {isError && <div>Error</div>}
-        {testActive && <span className="text-zinc-100 text-xl">Choose between 1 and 5, where 1 - not at all, and 5 - absolutely</span>}
-        {testActive && data && <QuestionCard totalQuestions={totalQuestions} answers={answers} question={question} currentQuestion={currentQuestion} questionId={questionId} getNextQuestion={getNextQuestion} getPrevQuestion={getPreviousQuestion}/>}
+        {testActive && <span className="text-zinc-100 text-xl">Question {currentQuestion + 1} out of {totalQuestions + 1}</span>}
+        {testActive && <span className="text-zinc-100 text-center">Choose between 1 and 5, where 1 - not at all, and 5 - absolutely</span>}
+        {testActive && data && <QuestionCard totalQuestions={totalQuestions} answers={answers} question={question} currentQuestion={currentQuestion} questionId={questionId} getNextQuestion={getNextQuestion} getPrevQuestion={getPreviousQuestion} submitAnswers={submitAnswers}/>}
        </>
     )
 }
