@@ -81,12 +81,12 @@ export default function LoginPage() {
 
     return (
         <div className='flex flex-col items-center justify-center min-h-screen'>
-            <form className='gap-2 flex flex-col w-1/2 md:w-1/3 mb-3 border p-4' onSubmit={handleSubmit(onSubmit)}>
+            <form className='gap-2 flex flex-col w-3/4 md:w-1/3 mb-3 border p-4' onSubmit={handleSubmit(onSubmit)}>
                 <input {...register('username')} type='text' placeholder='username' className='placeholder-zinc-400 border rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-violet-600'></input>
                 <div className={cn('text-red-600 min-h-6', {'opacity-0': !errors.username})}>{errors.username?.message}</div>
                 <input {...register('password')} type='password' placeholder='password' className='placeholder-zinc-400 border rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-violet-600'></input>
                 <div className={cn('text-red-600 min-h-6', {'opacity-0': !errors.password})}>{errors.password?.message}</div>
-                <button type='submit' className='custom-btn'>Login</button>
+                <button type='submit' className='custom-btn w-20'>Login</button>
                 <div className={cn('text-red-600 min-h-6', {'opacity-0': !serverError})}>Internal server error</div>
             </form>
             <div className='flex flex-col items-center gap-3'>
