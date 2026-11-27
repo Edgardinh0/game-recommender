@@ -7,7 +7,6 @@ export const Route = createFileRoute('/')({
 })
 
 function Index() {
-  const {testVector} = useUserInfoStore()
 
-  return <div>{testVector}</div>
+  return <div></div>
 }
