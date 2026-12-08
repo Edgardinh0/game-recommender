@@ -63,12 +63,24 @@ router.get('/api/games/swipe', checkJwt, async (req, res) => {
                     g.rating,
                     g.background_image,
                     STRING_AGG(DISTINCT gen.name, ', ') AS genres,
-                    STRING_AGG(DISTINCT t.name, ', ') AS tags
+                    STRING_AGG(DISTINCT t.name, ', ') AS tags,
+                    COALESCE(
+                        (SELECT json_agg(json_build_object('url', image_url, 'position', position) ORDER BY position)
+                        FROM game_screenshots 
+                        WHERE game_id = g.id),
+                        '[]'::json
+                    ) as screenshots,
+                    
+                    (SELECT json_build_object('url', video_url, 'type', video_type) 
+                    FROM game_trailers 
+                    WHERE game_id = g.id 
+                    LIMIT 1) as trailer
                 FROM games g
                 LEFT JOIN game_genres gg ON g.id = gg.game_id
                 LEFT JOIN genres gen ON gg.genre_id = gen.id
                 LEFT JOIN game_tags gt ON g.id = gt.game_id
                 LEFT JOIN tags t ON gt.tag_id = t.id
+                LEFT JOIN game_screenshots gs ON g.id = gs.game_id
                 WHERE g.embedding IS NOT NULL 
                     AND g.id NOT IN (SELECT game_id FROM impressions WHERE user_id = $1)
                     AND g.id NOT IN (SELECT game_id FROM interactions WHERE user_id = $1)
@@ -117,12 +129,24 @@ router.get('/api/games/swipe', checkJwt, async (req, res) => {
                     g.rating,
                     g.background_image,
                     STRING_AGG(DISTINCT gen.name, ', ') AS genres,
-                    STRING_AGG(DISTINCT t.name, ', ') AS tags
+                    STRING_AGG(DISTINCT t.name, ', ') AS tags,
+                   COALESCE(
+                        (SELECT json_agg(json_build_object('url', image_url, 'position', position) ORDER BY position)
+                        FROM game_screenshots 
+                        WHERE game_id = g.id),
+                        '[]'::json
+                    ) as screenshots,
+                    
+                    (SELECT json_build_object('url', video_url, 'type', video_type) 
+                    FROM game_trailers 
+                    WHERE game_id = g.id 
+                    LIMIT 1) as trailer
                 FROM games g
                 LEFT JOIN game_genres gg ON g.id = gg.game_id
                 LEFT JOIN genres gen ON gg.genre_id = gen.id
                 LEFT JOIN game_tags gt ON g.id = gt.game_id
                 LEFT JOIN tags t ON gt.tag_id = t.id
+                LEFT JOIN game_screenshots gs ON g.id = gs.game_id
                 WHERE g.embedding IS NOT NULL 
                     AND g.id NOT IN (SELECT game_id FROM impressions WHERE user_id = $1)
                     AND g.id NOT IN (SELECT game_id FROM interactions WHERE user_id = $1)

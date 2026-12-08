@@ -37,7 +37,10 @@ async function fetchGames(page: number, page_size: number) {
 async function fetchGameScreenshots(rawgGameId: number) {
     try {
         const response = await axios.get(`${RAWG_API}/games/${rawgGameId}/screenshots`, {
-            params: { key: process.env.RAWG_API_KEY }
+            params: { 
+                key: process.env.RAWG_API_KEY,
+                page_size: 5
+             }
         })
         return response.data.results || []
     } catch (error) {
@@ -110,7 +113,7 @@ export async function loadGames() {
     const totalPages = 40
     const pageSize = 50
     
-    for (let i = 20; i <= totalPages; i++) {
+    for (let i = 1; i <= totalPages; i++) {
         const rawgGames = await fetchGames(i, pageSize)
 
         for (const rawgGame of rawgGames) {

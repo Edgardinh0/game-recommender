@@ -7,6 +7,7 @@ import authRoutes from './routes/auth.js'
 import interactionRoutes from './routes/interact.js'
 import usersRouter from './routes/users.js'
 import questionsRouter from './routes/questions.js'
+import { loadGames } from "../scripts/load-games.js";
 
 
 
