@@ -34,6 +34,30 @@ async function fetchGames(page: number, page_size: number) {
     }
 }
 
+async function fetchGameScreenshots(rawgGameId: number) {
+    try {
+        const response = await axios.get(`${RAWG_API}/games/${rawgGameId}/screenshots`, {
+            params: { key: process.env.RAWG_API_KEY }
+        })
+        return response.data.results || []
+    } catch (error) {
+        console.error(`Error fetching screenshots for game ${rawgGameId}:`, error)
+        return []
+    }
+}
+
+async function fetchGameMovies(rawgGameId: number) {
+    try {
+        const response = await axios.get(`${RAWG_API}/games/${rawgGameId}/movies`, {
+            params: { key: process.env.RAWG_API_KEY }
+        })
+        return response.data.results || []
+    } catch (error) {
+        console.error(`Error fetching movies for game ${rawgGameId}:`, error)
+        return []
+    }
+}
+
 async function getOrCreateGenre(genre: string, rawg_id: number) {
     const insertQuery = `INSERT INTO genres (name, rawg_id) VALUES ($1, $2) ON CONFLICT (rawg_id) DO UPDATE SET name = EXCLUDED.name RETURNING id`
 
@@ -72,6 +96,16 @@ async function addGameTag(gameId: number, tagId: number) {
     await pool.query(insertQuery, [gameId, tagId])
 }
 
+async function addGameScreenshot(gameId: number, imageUrl: string, position: number) {
+    const insertQuery = `INSERT INTO game_screenshots (game_id, image_url, position) VALUES ($1, $2, $3) ON CONFLICT (game_id, image_url) DO NOTHING`
+    await pool.query(insertQuery, [gameId, imageUrl, position])
+}
+
+async function addGameTrailer(gameId: number, videoUrl: string, videoType: string) {
+    const insertQuery = `INSERT INTO game_trailers (game_id, video_url, video_type) VALUES ($1, $2, $3) ON CONFLICT (game_id, video_url) DO NOTHING`
+    await pool.query(insertQuery, [gameId, videoUrl, videoType])
+}
+
 export async function loadGames() {
     const totalPages = 40
     const pageSize = 50
@@ -96,9 +130,22 @@ export async function loadGames() {
                 }
             }
             console.log(rawgGame.name)
+
+            const screenshots = await fetchGameScreenshots(rawgGame.id)
+            for (let idx = 0; idx < Math.min(screenshots.length, 5); idx++) {
+                await addGameScreenshot(gameId, screenshots[idx].image, idx)
+            }
+
+            const movies = await fetchGameMovies(rawgGame.id)
+            if (movies.length > 0) {
+                const movie = movies[0]
+                const videoUrl = movie.data?.max || movie.data?.["480"] || movie.preview
+                if (videoUrl) {
+                    const videoType = videoUrl.includes('youtube') || videoUrl.includes('youtu.be') ? 'youtube' : 'mp4'
+                    await addGameTrailer(gameId, videoUrl, videoType)
+                }
+            }
         }
         console.log('Страница ', i, ' загружена')
     }
 }
-
-await loadGames()

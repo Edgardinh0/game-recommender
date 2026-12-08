@@ -27,7 +27,6 @@ app.get('/', (req, res) => {
 
 await runMigrations()
 
-
 app.listen(port, () => {
     console.log('server is running')
 })
