@@ -1,12 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useUserInfoStore } from '../stores/UserInfoStore'
+import MainPage from '../pages/MainPage'
 
 
 export const Route = createFileRoute('/')({
-  component: Index,
+  component: MainPage,
 })
-
-function Index() {
-
-  return <div></div>
-}
