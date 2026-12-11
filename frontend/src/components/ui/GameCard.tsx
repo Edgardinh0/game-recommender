@@ -22,10 +22,12 @@ type GameInfo = {
 type GameProps = {
     game: GameInfo,
     onLike: () => void,
-    onDislike: () => void
+    onDislike: () => void,
+    isPending: boolean,
+    ref: React.Ref<HTMLDivElement>
 }
 
-export default function GameCard({game, onLike, onDislike}: GameProps) {
+export default function GameCard({game, onLike, onDislike, isPending, ref}: GameProps) {
     const [currentIndex, setCurrentIndex] = useState(0)
     const [isPlaying, setIsPlaying] = useState(true)
     const videoRef = useRef<HTMLVideoElement | null>(null)
@@ -66,7 +68,7 @@ export default function GameCard({game, onLike, onDislike}: GameProps) {
     const currentItem = media[currentIndex]
     
     return (
-        <div className="flex flex-col gap-4 w-80 md:w-150 self-center justify-self-center border-2 border-zinc-100 p-3">
+        <div ref={ref} className="flex flex-col gap-4 w-80 md:w-150 self-center justify-self-center border-2 border-zinc-100 p-3">
             <span className="text-xl font-bold">{game.title}</span>
 
             <div className="flex gap-3 md:gap-10 justify-center">
@@ -81,9 +83,9 @@ export default function GameCard({game, onLike, onDislike}: GameProps) {
             )) : <img src={getImageUrl(game.background_image)} className='object-contain' />}
                 {currentItem?.type === 'video' && <video src={currentItem.url} ref={videoRef} className='object-contain' playsInline/>}
                 <div className="flex justify-between absolute inset-y-0 w-full  ">
-                    <button className="w-1/5 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity" onClick={handlePrev}><FaArrowLeft /></button>
-                    {currentItem?.type === 'video' && <button className="w-1/5 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity" onClick={handleVideo}>{isPlaying ? <FaPause /> : <FaPlay />}</button>}
-                    <button className=" w-1/5 flex items-center justify-center opacity-0  hover:opacity-100 transition-opacity" onClick={handleNext}><FaArrowRight /></button>
+                    <button className="w-1/5 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity" disabled={isPending} onClick={handlePrev}><FaArrowLeft /></button>
+                    {currentItem?.type === 'video' && <button className="w-1/5 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity" disabled={isPending} onClick={handleVideo}>{isPlaying ? <FaPause /> : <FaPlay />}</button>}
+                    <button className=" w-1/5 flex items-center justify-center opacity-0  hover:opacity-100 transition-opacity" disabled={isPending} onClick={handleNext}><FaArrowRight /></button>
                 </div>
             </div>
             
