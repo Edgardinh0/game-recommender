@@ -5,6 +5,7 @@ import { BiSolidLike } from "react-icons/bi";
 import { BiSolidDislike } from "react-icons/bi";
 import { FaPlay } from "react-icons/fa6";
 import { FaPause } from "react-icons/fa6";
+import { motion } from "motion/react";
 
 type GameInfo = {
     background_image: string,
@@ -95,8 +96,8 @@ export default function GameCard({game, onLike, onDislike, isPending, ref}: Game
             <span className="text-zinc-100 md:text-xl">{game.tags}</span>
 
             <div className="flex justify-evenly">
-                <button onClick={onDislike} className="hover:cursor-pointer"><BiSolidDislike className="w-10 h-10 md:w-15 md:h-15"/></button>
-                <button onClick={onLike} className="hover:cursor-pointer"><BiSolidLike className="w-10 h-10 md:w-15 md:h-15"/></button>
+                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onDislike} className="hover:cursor-pointer"><BiSolidDislike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
+                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onLike} className="hover:cursor-pointer"><BiSolidLike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
             </div>
         </div>
     )

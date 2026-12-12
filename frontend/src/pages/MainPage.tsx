@@ -5,8 +5,27 @@ import GameCard from "../components/ui/GameCard";
 import Loading from "../components/ui/Loading";
 import PageNotFound from "../components/ui/PageNotFound";
 import { motion, AnimatePresence } from 'motion/react'
+import { useState } from "react";
+
+const MotionGameCard = motion.create(GameCard)
+
+const variants = {
+    initial: {opacity: 0, scale: 0.8},
+    animate: {opacity: 1, scale: 1},
+    exit: (exitType: 'slideLeft' | 'slideRight') => {
+        switch (exitType) {
+            case 'slideLeft': 
+                return {x: -200, opacity: 0, scale: 1.2}
+                
+            case 'slideRight':
+                return {x: 200, opacity: 0, scale: 1.2}
+        }
+    }
+}
 
 export default function MainPage() {
+    const [exitType, setExitType] = useState<'slideLeft' | 'slideRight'>('slideLeft')
+    
     async function getGame() {
         const result = await api.get('/api/games/swipe')
         console.log(result.data)
@@ -32,19 +51,19 @@ export default function MainPage() {
 
 
     const handleLike = () => {
+        setExitType('slideRight')
         mutation.mutate({gameId: data.id, action: 'like'})
     }
 
     const handleDislike = () => {
+        setExitType('slideLeft')
         mutation.mutate({gameId: data.id, action: 'dislike'})
     }
 
-    const MotionGameCard = motion.create(GameCard)
-
     return (
-        <div className="flex items-center justify-center">
-            <AnimatePresence mode="wait">
-                {!isFetching && <MotionGameCard key={data?.id} game={data} onLike={handleLike} onDislike={handleDislike} isPending={mutation.isPending}/>}
+        <div className="flex items-center justify-center relative">
+            <AnimatePresence mode="wait" custom={exitType}>
+                {!isFetching && <MotionGameCard key={data?.id} variants={variants} initial="initial" animate="animate" custom={exitType} exit="exit" transition={{duration: 0.3, ease: 'easeOut'}} game={data} onLike={handleLike} onDislike={handleDislike} isPending={mutation.isPending}/>}
             </AnimatePresence>
             {isFetching && <Loading />}
             {isError && <PageNotFound />}
