@@ -74,7 +74,7 @@ export default function GameCard({game, onLike, onDislike, isPending, ref}: Game
                 img.src = getImageUrl(item.url)
             }
         })
-    }, [media])
+    }, [currentIndex])
 
     if (game.trailer) {
         media.push({url: game.trailer.url, type: 'video'})

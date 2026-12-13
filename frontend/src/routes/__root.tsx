@@ -3,6 +3,7 @@ import { useAuthStore } from '../stores/AuthStore'
 import { useUserInfoStore } from '../stores/UserInfoStore'
 import PageNotFound from '../components/ui/PageNotFound'
 import NavBar from '../components/ui/NavBar'
+import { AnimatePresence, motion } from 'motion/react'
 
 const RootLayout = () => {
   const location = useLocation()

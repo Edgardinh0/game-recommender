@@ -63,7 +63,7 @@ export default function MainPage() {
     return (
         <div className="flex items-center justify-center relative">
             <AnimatePresence mode="wait" custom={exitType}>
-                {!isFetching && 
+                {!isFetching && data &&
                     <MotionGameCard 
                         key={data?.id} 
                         variants={variants} 

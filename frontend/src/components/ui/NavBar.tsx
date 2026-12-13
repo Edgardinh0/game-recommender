@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useUserInfoStore } from "../../stores/UserInfoStore"
 import { useAuthStore } from "../../stores/AuthStore"
+import { motion } from "motion/react"
 
 export default function NavBar() {
     const navigate = useNavigate()
@@ -17,9 +18,11 @@ export default function NavBar() {
     }
 
     return (
-        <div className='flex border-b p-5 items-center justify-between'>
+        <div className='grid grid-cols-4 border-b p-5 items-center'>
             <span className="text-xl">Welcome back, {username}!</span>
-            <button className='custom-btn' onClick={logout}>Logout</button>
+            <motion.button whileHover={{y: -1}} whileTap={{y: 2}} className="custom-btn justify-self-center" onClick={() => navigate({to: '/library'})}>Library</motion.button>
+            <motion.button whileHover={{y: -1}} whileTap={{y: 2}} className="custom-btn justify-self-center" onClick={() => navigate({to: '/'})}>Get Games</motion.button>
+            <motion.button whileHover={{y: -1}} whileTap={{y: 2}} className='custom-btn justify-self-end' onClick={logout}>Logout</motion.button>
         </div>
     )
 }
