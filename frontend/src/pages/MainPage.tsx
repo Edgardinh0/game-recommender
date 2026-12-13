@@ -32,7 +32,7 @@ export default function MainPage() {
         return result.data
     } 
     
-    const {data, isFetching, isError, error, refetch} = useQuery({
+    const {data, isFetching, isError, refetch} = useQuery({
         queryKey: ['swipe-game'],
         queryFn: getGame,
         refetchOnWindowFocus: false
@@ -63,7 +63,20 @@ export default function MainPage() {
     return (
         <div className="flex items-center justify-center relative">
             <AnimatePresence mode="wait" custom={exitType}>
-                {!isFetching && <MotionGameCard key={data?.id} variants={variants} initial="initial" animate="animate" custom={exitType} exit="exit" transition={{duration: 0.3, ease: 'easeOut'}} game={data} onLike={handleLike} onDislike={handleDislike} isPending={mutation.isPending}/>}
+                {!isFetching && 
+                    <MotionGameCard 
+                        key={data?.id} 
+                        variants={variants} 
+                        initial="initial" 
+                        animate="animate" 
+                        custom={exitType} 
+                        exit="exit" 
+                        transition={{duration: 0.3, ease: 'easeOut'}} 
+                        game={data} onLike={handleLike} 
+                        onDislike={handleDislike} 
+                        isPending={mutation.isPending}
+                    />
+                }
             </AnimatePresence>
             {isFetching && <Loading />}
             {isError && <PageNotFound />}
