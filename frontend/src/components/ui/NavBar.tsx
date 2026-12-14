@@ -19,7 +19,7 @@ export default function NavBar() {
     }
 
     return (
-        <div className='grid grid-cols-3 border-b p-5 items-center'>
+        <div className='bg-zinc-950 grid grid-cols-3 border-b p-5 items-center sticky top-0 z-1'>
             <span className="text-xl">Welcome back, {username}!</span>
             {location.pathname === '/' && <motion.button whileHover={{y: -1}} whileTap={{y: 2}} className="custom-btn justify-self-center" onClick={() => navigate({to: '/library'})}>Library</motion.button>}
             {location.pathname === '/library' && <motion.button whileHover={{y: -1}} whileTap={{y: 2}} className="custom-btn justify-self-center" onClick={() => navigate({to: '/'})}>Get Games</motion.button>}

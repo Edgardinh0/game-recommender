@@ -4,6 +4,11 @@
 @import "@fontsource-variable/inter";
 
 @layer base {
+  html,
+  body {
+    @apply bg-zinc-950 m-0 p-0
+  }
+  
   .custom-btn {
     padding: 0.5rem; 
     align-self: center; 

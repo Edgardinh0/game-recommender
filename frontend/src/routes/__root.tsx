@@ -9,7 +9,7 @@ const RootLayout = () => {
   const showNavbar = location.pathname !== '/login' && location.pathname !== '/register' && location.pathname !== '/questions'
 
   return (
-    <div className='bg-zinc-950 min-h-screen w-full overflow-x-hidden text-zinc-100 flex flex-col gap-3'>
+    <div className='bg-zinc-950 min-h-screen w-full overflow-x-clip text-zinc-100 flex flex-col gap-3'>
       {showNavbar && <NavBar />}
       <Outlet />
     </div> 

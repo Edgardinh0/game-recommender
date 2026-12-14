@@ -19,7 +19,7 @@ export default function LibraryPage() {
     }, [])
     
     return (
-        <div className=" grid grid-cols-2 p-2 gap-2 md:grid-cols-3 md:gap-5 md:p-3">
+        <div className=" grid grid-cols-2 p-3 gap-2 md:grid-cols-3 md:gap-5 md:p-3">
             {games.map((game) => (
                 <GameCardSmall key={game.id} backgroundImage={game.background_image} title={game.title}/>
             ))}
