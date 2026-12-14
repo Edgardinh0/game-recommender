@@ -6,19 +6,8 @@ import { BiSolidDislike } from "react-icons/bi";
 import { FaPlay } from "react-icons/fa6";
 import { FaPause } from "react-icons/fa6";
 import { motion, AnimatePresence } from "motion/react";
-
-type GameInfo = {
-    background_image: string,
-    description: string | null,
-    genres: string,
-    id: number,
-    rating: number,
-    release_date: string,
-    screenshots: Array<{url: string, position: number}>,
-    tags: string,
-    title: string,
-    trailer: {url: string, type: string}
-}
+import { getImageUrl } from "../../utils/getImageUrl";
+import type { GameInfo } from '../../types/GameInfo.ts'
 
 type GameProps = {
     game: GameInfo,
@@ -94,10 +83,6 @@ export default function GameCard({game, onLike, onDislike, isPending, ref}: Game
 
     const handleVideo = () => {
         setIsPlaying(prev => !prev)
-    }
-
-    const getImageUrl = (url: string) => {
-        return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=600&q=80`
     }
 
     const currentItem = media[currentIndex]

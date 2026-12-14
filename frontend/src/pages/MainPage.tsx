@@ -6,6 +6,7 @@ import Loading from "../components/ui/Loading";
 import PageNotFound from "../components/ui/PageNotFound";
 import { motion, AnimatePresence } from 'motion/react'
 import { useState } from "react";
+import { useLibraryStore } from "../stores/useLibraryStore";
 
 const MotionGameCard = motion.create(GameCard)
 
@@ -15,16 +16,18 @@ const variants = {
     exit: (exitType: 'slideLeft' | 'slideRight') => {
         switch (exitType) {
             case 'slideLeft': 
-                return {x: -200, opacity: 0, scale: 1.2}
+                return {x: -400, opacity: 0, scale: 1.2}
                 
             case 'slideRight':
-                return {x: 200, opacity: 0, scale: 1.2}
+                return {x: 400, opacity: 0, scale: 1.2}
         }
     }
 }
 
 export default function MainPage() {
     const [exitType, setExitType] = useState<'slideLeft' | 'slideRight'>('slideLeft')
+
+    const {setUpdated} = useLibraryStore()
     
     async function getGame() {
         const result = await api.get('/api/games/swipe')
@@ -52,6 +55,7 @@ export default function MainPage() {
 
     const handleLike = () => {
         setExitType('slideRight')
+        setUpdated(true)
         mutation.mutate({gameId: data.id, action: 'like'})
     }
 
