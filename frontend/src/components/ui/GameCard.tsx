@@ -8,6 +8,7 @@ import { FaPause } from "react-icons/fa6";
 import { motion, AnimatePresence } from "motion/react";
 import { getImageUrl } from "../../utils/getImageUrl";
 import type { GameInfo } from '../../types/GameInfo.ts'
+import { useLocation } from "@tanstack/react-router";
 
 type GameProps = {
     game: GameInfo,
@@ -43,6 +44,7 @@ export default function GameCard({game, onLike, onDislike, isPending, ref}: Game
     const [pictureChange, setPictureChange] = useState<'left' | 'right'>('right')
     const videoRef = useRef<HTMLVideoElement | null>(null)
     const media = [...game.screenshots.map(screen => {return {url: screen.url, type: 'image'}})]
+    const location = useLocation()
 
     //Custom autoPlay + pausing video if the currentIndex changes + sync with play buttons
     useEffect(() => {
@@ -167,10 +169,10 @@ export default function GameCard({game, onLike, onDislike, isPending, ref}: Game
             <span className="text-zinc-100 md:text-xl">Rating - {game.rating} / 5</span>
             <span className="text-zinc-100 md:text-xl">{game.tags}</span>
 
-            <div className="flex justify-evenly">
+            {location.pathname === '/' && <div className="flex justify-evenly">
                 <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onDislike} className="hover:cursor-pointer"><BiSolidDislike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
                 <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onLike} className="hover:cursor-pointer"><BiSolidLike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
-            </div>
+            </div>}
         </div>
     )
 }

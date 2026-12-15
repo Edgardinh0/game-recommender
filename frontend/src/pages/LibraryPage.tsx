@@ -35,14 +35,18 @@ export default function LibraryPage() {
     }, [])
     
     if (!games.length) {
-        return null
+        return (
+             <div className="flex items-center justify-center h-screen">
+                <p className="text-zinc-100 text-xl">You don't have any liked games</p>
+            </div>
+        )
     }
 
     return (
         <motion.div className="grid grid-cols-2 p-3 gap-2 md:grid-cols-3 md:gap-5 md:p-3" variants={containerVariants} initial='hidden' animate='visible'>
             {games.map((game) => (
-                <motion.div variants={itemVariants}>
-                    <GameCardSmall key={game.id} backgroundImage={game.background_image} title={game.title}/>
+                <motion.div variants={itemVariants} key={game.id}>
+                    <GameCardSmall backgroundImage={game.background_image} title={game.title}/>
                 </motion.div>
             ))}
         </motion.div>
