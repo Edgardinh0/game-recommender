@@ -12,9 +12,10 @@ import { useLocation } from "@tanstack/react-router";
 
 type GameProps = {
     game: GameInfo,
-    onLike: () => void,
-    onDislike: () => void,
-    isPending: boolean,
+    onLike?: () => void,
+    onDislike?: () => void,
+    removeLike?: () => void,
+    isPending?: boolean,
     ref: React.Ref<HTMLDivElement>
 }
 
@@ -38,7 +39,7 @@ const variants = {
     }
 }
 
-export default function GameCard({game, onLike, onDislike, isPending, ref}: GameProps) {
+export default function GameCard({game, onLike, onDislike, removeLike, isPending, ref}: GameProps) {
     const [currentIndex, setCurrentIndex] = useState(0)
     const [isPlaying, setIsPlaying] = useState(true)
     const [pictureChange, setPictureChange] = useState<'left' | 'right'>('right')
@@ -90,7 +91,7 @@ export default function GameCard({game, onLike, onDislike, isPending, ref}: Game
     const currentItem = media[currentIndex]
     
     return (
-        <div ref={ref} className="flex flex-col gap-4 w-80 md:w-150 self-center justify-self-center border-2 border-zinc-100 p-3">
+        <div ref={ref} className="flex flex-col gap-4 w-80 md:w-150 self-center bg-zinc-950 justify-self-center border-2 border-zinc-100 p-3">
             <span className="text-xl font-bold">{game.title}</span>
 
             <div className="flex gap-3 md:gap-10 justify-center">
@@ -170,9 +171,13 @@ export default function GameCard({game, onLike, onDislike, isPending, ref}: Game
             <span className="text-zinc-100 md:text-xl">{game.tags}</span>
 
             {location.pathname === '/' && <div className="flex justify-evenly">
-                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onDislike} className="hover:cursor-pointer"><BiSolidDislike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
-                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onLike} className="hover:cursor-pointer"><BiSolidLike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
+                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onDislike} className="cursor-pointer"><BiSolidDislike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
+                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onLike} className="cursor-pointer"><BiSolidLike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
             </div>}
+
+            {location.pathname === '/library' &&
+                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={removeLike} className="custom-btn">Remove Like</motion.button>
+            }
         </div>
     )
 }

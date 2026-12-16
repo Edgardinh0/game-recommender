@@ -1,8 +1,11 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import api from "../api/client"
 import { useLibraryStore } from "../stores/useLibraryStore"
 import GameCardSmall from "../components/ui/GameCardSmall"
-import { motion } from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
+import type { GameInfo } from "../types/GameInfo"
+import GameCard from "../components/ui/GameCard"
+import { useMutation } from "@tanstack/react-query"
 
 const containerVariants = {
     hidden: {opacity: 0},
@@ -19,8 +22,12 @@ const itemVariants = {
     visible: {y: 0, opacity: 1}
 }
 
+const MotionGameCard = motion.create(GameCard)
+
 export default function LibraryPage() {
     const {games, isUpdated, setUpdated, setGames} = useLibraryStore()
+
+    const [selectedGame, setSelectedGame] = useState<GameInfo | null>(null)
 
     useEffect(() => {
         if (isUpdated) {
@@ -32,7 +39,44 @@ export default function LibraryPage() {
             getLikes()
             setUpdated(false)
         }
-    }, [])
+    }, [isUpdated])
+
+    useEffect(() => {
+        const handleKeyDown = (event: { key: string }) => {
+            if (selectedGame) {
+                if (event.key === 'Escape') {
+                    setSelectedGame(null)
+                }
+            }
+            }
+        window.addEventListener('keydown', handleKeyDown)
+            return () => {
+                window.removeEventListener('keydown', handleKeyDown)
+            }
+    }, [selectedGame])
+
+    const showModal = (game: GameInfo) => {
+        setSelectedGame(game)
+    }
+
+    const removeLike = async (gameId: number) => {
+        await api.delete(`/api/users/me/likes/${gameId}`)
+        return gameId
+    }
+
+    const mutation = useMutation({
+        mutationFn: removeLike,
+        onSuccess: (gameId) => {
+            setGames(games.filter(game => game.id !== gameId))
+            setSelectedGame(null)
+        }
+    })
+
+    const onClose = (event: { target: any; currentTarget: any }) => {
+        if (event.target === event.currentTarget) {
+            setSelectedGame(null)
+        }
+    }
     
     if (!games.length) {
         return (
@@ -43,12 +87,22 @@ export default function LibraryPage() {
     }
 
     return (
-        <motion.div className="grid grid-cols-2 p-3 gap-2 md:grid-cols-3 md:gap-5 md:p-3" variants={containerVariants} initial='hidden' animate='visible'>
-            {games.map((game) => (
-                <motion.div variants={itemVariants} key={game.id}>
-                    <GameCardSmall backgroundImage={game.background_image} title={game.title}/>
-                </motion.div>
-            ))}
-        </motion.div>
+        <>
+            <motion.div className="grid grid-cols-2 p-3 gap-2 md:grid-cols-3 md:gap-5 md:p-3" variants={containerVariants} initial='hidden' animate='visible'>
+                {games.map((game) => (
+                    <motion.div variants={itemVariants} key={game.id}>
+                        <GameCardSmall showModal={() => showModal(game)} backgroundImage={game.background_image} title={game.title}/>
+                    </motion.div>
+                ))}
+            </motion.div>
+                
+            <AnimatePresence >
+                {selectedGame && 
+                    <motion.div onClick={onClose} initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
+                        <MotionGameCard initial={{opacity: 0, scale: 0.7}} animate={{opacity: 1, scale: 1}} exit={{opacity: 0, scale: 0.7}} removeLike={() => mutation.mutate(selectedGame.id)} isPending={mutation.isPending} key={selectedGame.id} game={selectedGame}/>
+                    </motion.div>
+                }
+            </AnimatePresence>
+        </> 
     )
 }

@@ -17,7 +17,6 @@ const variants = {
         switch (exitType) {
             case 'slideLeft': 
                 return {x: -400, opacity: 0, scale: 1.2}
-                
             case 'slideRight':
                 return {x: 400, opacity: 0, scale: 1.2}
         }
@@ -52,7 +51,6 @@ export default function MainPage() {
         onSuccess: () => refetch()
     })
 
-
     const handleLike = () => {
         setExitType('slideRight')
         setUpdated(true)
@@ -75,8 +73,9 @@ export default function MainPage() {
                         animate="animate" 
                         custom={exitType} 
                         exit="exit" 
-                        transition={{duration: 0.3, ease: 'easeOut'}} 
-                        game={data} onLike={handleLike} 
+                        transition={{type: "tween", duration: 0.3, ease: [0.32, 0.72, 0, 1]}} 
+                        game={data} 
+                        onLike={handleLike} 
                         onDislike={handleDislike} 
                         isPending={mutation.isPending}
                     />
