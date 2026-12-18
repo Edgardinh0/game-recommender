@@ -54,7 +54,7 @@ export default function NavBar() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={() => setIsOpen(false)}
-                        className="fixed inset-0 z-[48] bg-zinc-950/70"
+                        className="fixed inset-0 z-48 bg-zinc-950/70"
                     />
                     )}
                 </AnimatePresence>
@@ -64,12 +64,12 @@ export default function NavBar() {
                     initial={false}
                     animate={{ x: isOpen ? 0 : "-100%" }}
                     transition={{ type: "spring", stiffness: 350, damping: 35 }}
-                    className="fixed inset-y-0 left-0 z-[49] flex w-64 flex-col items-center gap-15 bg-zinc-950 p-5"
+                    className="fixed inset-y-0 left-0 z-49 flex w-64 flex-col items-center gap-15 bg-zinc-950 p-5"
                 >
                     {/* Button attached to the right edge of the drawer */}
                     {isOpen && <button
                         onClick={() => setIsOpen((prev) => !prev)}
-                        className="absolute top-4 left-full ml-2 z-[51] custom-btn"
+                        className="absolute top-4 left-full ml-2 z-51 custom-btn"
                     >
                         {isOpen ? "<" : ">"}
                     </button>
