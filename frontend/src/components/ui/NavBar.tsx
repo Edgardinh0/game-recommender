@@ -1,11 +1,17 @@
 import { useLocation, useNavigate } from "@tanstack/react-router"
 import { useUserInfoStore } from "../../stores/UserInfoStore"
 import { useAuthStore } from "../../stores/AuthStore"
-import { motion } from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
+import useIsNotPhone from "../../hooks/useIsNotPhone"
+import { useState } from "react"
+
 
 export default function NavBar() {
     const navigate = useNavigate()
     const location = useLocation()
+    const isNotPhone = useIsNotPhone()
+
+    const [isOpen, setIsOpen] = useState(false)
     
     const {removeToken} = useAuthStore()
     const {clearUser, username} = useUserInfoStore()
@@ -18,12 +24,95 @@ export default function NavBar() {
         })
     }
 
-    return (
+    return isNotPhone ? (
         <div className='bg-zinc-950 grid grid-cols-3 border-b p-5 items-center sticky top-0 z-1'>
             <span className="text-xl">Welcome back, {username}!</span>
             {location.pathname === '/' && <motion.button whileHover={{y: -1}} whileTap={{y: 2}} className="custom-btn justify-self-center" onClick={() => navigate({to: '/library'})}>Library</motion.button>}
             {location.pathname === '/library' && <motion.button whileHover={{y: -1}} whileTap={{y: 2}} className="custom-btn justify-self-center" onClick={() => navigate({to: '/'})}>Get Games</motion.button>}
             <motion.button whileHover={{y: -1}} whileTap={{y: 2}} className='custom-btn justify-self-end' onClick={logout}>Logout</motion.button>
         </div>
+    ) :
+        (
+            <>
+                <header className="sticky top-0 z-30 flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-3">
+                    <button
+                        onClick={() => setIsOpen(true)}
+                        className="custom-btn"
+                    >
+                        {">"}
+                    </button>
+                    <span className="text-sm font-medium text-zinc-400">
+                        {location.pathname === '/library' ? 'Library' : 'Get Games'}
+                    </span>
+                </header>
+                
+                {/* Backdrop (only rendered when open) */}
+                <AnimatePresence>
+                    {isOpen && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setIsOpen(false)}
+                        className="fixed inset-0 z-[48] bg-zinc-950/70"
+                    />
+                    )}
+                </AnimatePresence>
+
+                {/* Always-mounted Drawer + Attached Toggle Button */}
+                <motion.aside
+                    initial={false}
+                    animate={{ x: isOpen ? 0 : "-100%" }}
+                    transition={{ type: "spring", stiffness: 350, damping: 35 }}
+                    className="fixed inset-y-0 left-0 z-[49] flex w-64 flex-col items-center gap-15 bg-zinc-950 p-5"
+                >
+                    {/* Button attached to the right edge of the drawer */}
+                    {isOpen && <button
+                        onClick={() => setIsOpen((prev) => !prev)}
+                        className="absolute top-4 left-full ml-2 z-[51] custom-btn"
+                    >
+                        {isOpen ? "<" : ">"}
+                    </button>
+                    }
+                    <span className="text-xl">Welcome back, {username}!</span>
+
+                    {location.pathname === "/" && (
+                        <motion.button
+                            whileHover={{ y: -1 }}
+                            whileTap={{ y: 2 }}
+                            className="custom-btn justify-self-center"
+                            onClick={() => {
+                            navigate({ to: "/library" });
+                            setIsOpen(false);
+                        }}
+                    >
+                        Library
+                    </motion.button>
+                    )}
+
+                    {location.pathname === "/library" && (
+                        <motion.button
+                            whileHover={{ y: -1 }}
+                            whileTap={{ y: 2 }}
+                            className="custom-btn justify-self-center"
+                            onClick={() => {
+                            navigate({ to: "/" });
+                            setIsOpen(false);
+                        }}
+                    >
+                        Get Games
+                    </motion.button>
+                )}
+
+                <motion.button
+                    whileHover={{ y: -1 }}
+                    whileTap={{ y: 2 }}
+                    className="custom-btn justify-self-end"
+                    onClick={logout}
+                >
+                    Logout
+                </motion.button>
+            </motion.aside>
+        </> 
     )
 }
