@@ -83,6 +83,10 @@ export default function LibraryPage() {
             setGames(games.filter(game => game.id !== gameId))
             setSelectedGame(null)
             onShowToast(data.message)
+        },
+        onError: () => {
+            setSelectedGame(null)
+            onShowToast('Failed to remove the game')
         }
     })
 
