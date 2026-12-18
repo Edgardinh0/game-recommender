@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react"
 import type { GameInfo } from "../types/GameInfo"
 import GameCard from "../components/ui/GameCard"
 import { useMutation } from "@tanstack/react-query"
+import Toast from "../components/ui/Toast"
 
 const containerVariants = {
     hidden: {opacity: 0},
@@ -28,6 +29,9 @@ export default function LibraryPage() {
     const {games, isUpdated, setUpdated, setGames} = useLibraryStore()
 
     const [selectedGame, setSelectedGame] = useState<GameInfo | null>(null)
+
+    const [showToast, setShowToast] = useState<boolean>(false)
+    const [toastMessage, setToastMessage] = useState<string | null>(null)
 
     useEffect(() => {
         if (isUpdated) {
@@ -55,20 +59,30 @@ export default function LibraryPage() {
             }
     }, [selectedGame])
 
+    const onShowToast = (message: string) => {
+        setShowToast(true)
+        setToastMessage(message)
+        setTimeout(() => {
+            setShowToast(false)
+            setToastMessage(null)
+        }, 3000)
+    }
+
     const showModal = (game: GameInfo) => {
         setSelectedGame(game)
     }
 
     const removeLike = async (gameId: number) => {
-        await api.delete(`/api/users/me/likes/${gameId}`)
-        return gameId
+        const result = await api.delete(`/api/users/me/likes/${gameId}`)
+        return result.data
     }
 
     const mutation = useMutation({
         mutationFn: removeLike,
-        onSuccess: (gameId) => {
+        onSuccess: (data, gameId) => {
             setGames(games.filter(game => game.id !== gameId))
             setSelectedGame(null)
+            onShowToast(data.message)
         }
     })
 
@@ -102,6 +116,10 @@ export default function LibraryPage() {
                         <MotionGameCard initial={{opacity: 0, scale: 0.7}} animate={{opacity: 1, scale: 1}} exit={{opacity: 0, scale: 0.7}} removeLike={() => mutation.mutate(selectedGame.id)} isPending={mutation.isPending} key={selectedGame.id} game={selectedGame}/>
                     </motion.div>
                 }
+            </AnimatePresence>
+
+            <AnimatePresence>
+                {showToast && <Toast message={toastMessage}/>}
             </AnimatePresence>
         </> 
     )
