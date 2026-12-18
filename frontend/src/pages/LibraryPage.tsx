@@ -86,7 +86,7 @@ export default function LibraryPage() {
         },
         onError: () => {
             setSelectedGame(null)
-            onShowToast('Failed to remove the game')
+            onShowToast('Failed to remove like')
         }
     })
 

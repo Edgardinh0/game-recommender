@@ -176,7 +176,7 @@ export default function GameCard({game, onLike, onDislike, removeLike, isPending
             </div>}
 
             {location.pathname === '/library' &&
-                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={removeLike} className="custom-btn">Remove Like</motion.button>
+                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={removeLike} className="custom-btn" disabled={isPending}>Remove Like</motion.button>
             }
         </div>
     )

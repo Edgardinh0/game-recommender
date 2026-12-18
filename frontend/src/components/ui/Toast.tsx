@@ -13,7 +13,7 @@ export default function Toast({message}: ToastProps) {
             transition={{duration: 0.5, type: 'spring'}}
             className="fixed z-99 bottom-8 right-8 bg-zinc-950 p-5 border-2 border-zinc-300"
         >
-            <span className="text-zinc-100 text-xl md:text-4xl">{message}</span>
+            {message && <span className="text-zinc-100 text-xl md:text-4xl">{message}</span>}
         </motion.div>
     )
 }
