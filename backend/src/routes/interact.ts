@@ -19,6 +19,9 @@ async function addToImpressions(gameId: number, userId: number) {
 }
 
 router.post('/api/games/:gameId/interact', checkJwt, async (req, res) => {
+    let insertResult
+    let deleteResult
+    
     try {
         const gameId = parseInt(req.params.gameId as string, 10)
         const actionType = req.body.action_type
@@ -28,10 +31,23 @@ router.post('/api/games/:gameId/interact', checkJwt, async (req, res) => {
 
         const userId = (req as any).userId
 
-        const insertQuery = `INSERT INTO interactions (user_id, game_id, action_type) VALUES ($1, $2, $3) ON CONFLICT (user_id, game_id) DO UPDATE SET action_type = EXCLUDED.action_type RETURNING *`
-        const result = await pool.query(insertQuery, [userId, gameId, actionType])
+        const client = await pool.connect()
+        try {
+            await client.query('BEGIN')
+            const insertQuery = `INSERT INTO interactions (user_id, game_id, action_type) VALUES ($1, $2, $3) ON CONFLICT (user_id, game_id) DO UPDATE SET action_type = EXCLUDED.action_type RETURNING *`
+            insertResult = await client.query(insertQuery, [userId, gameId, actionType])
+            const deleteQuery = `DELETE FROM impressions WHERE user_id = $1 AND game_id = $2`
+            deleteResult = await client.query(deleteQuery, [userId, gameId])
 
-        return res.status(200).json({Message: result.rows[0]})
+            await client.query('COMMIT')
+        } catch (error) {
+            await client.query('ROLLBACK')
+            throw new Error('Error deleting from impressions', {cause: error})
+        } finally {
+            client.release()
+        }
+        
+        return res.status(200).json({Message: insertResult.rows[0]})
     } catch (error) {
         console.log(error)
         return res.status(500).json({error: 'internal server error'})
@@ -53,7 +69,57 @@ router.get('/api/games/swipe', checkJwt, async (req, res) => {
 
         
         let game
-        if (checkResult.rows[0].count === '0') {
+
+        const checkImpressionsQuery = `SELECT * FROM impressions WHERE user_id = $1`
+        const checkImpressionsResult = await pool.query(checkImpressionsQuery, [userId])
+
+        // Return games which were already shown but not swiped
+        if (checkImpressionsResult.rows.length !== 0) {
+            const selectQuery = `SELECT * FROM (
+                SELECT 
+                    g.id,
+                    g.title,
+                    g.description,
+                    g.release_date,
+                    g.rating,
+                    g.background_image,
+                    STRING_AGG(DISTINCT gen.name, ', ') AS genres,
+                    STRING_AGG(DISTINCT t.name, ', ') AS tags,
+                    COALESCE(
+                        (SELECT json_agg(json_build_object('url', image_url, 'position', position) ORDER BY position)
+                        FROM game_screenshots 
+                        WHERE game_id = g.id),
+                        '[]'::json
+                    ) as screenshots,
+                    
+                    (SELECT json_build_object('url', video_url, 'type', video_type) 
+                    FROM game_trailers 
+                    WHERE game_id = g.id 
+                    LIMIT 1) as trailer
+                FROM games g
+                LEFT JOIN game_genres gg ON g.id = gg.game_id
+                LEFT JOIN genres gen ON gg.genre_id = gen.id
+                LEFT JOIN game_tags gt ON g.id = gt.game_id
+                LEFT JOIN tags t ON gt.tag_id = t.id
+                LEFT JOIN game_screenshots gs ON g.id = gs.game_id
+                WHERE g.embedding IS NOT NULL 
+                    AND g.id IN (SELECT game_id FROM impressions WHERE user_id = $1)
+                GROUP BY g.id, g.title, g.description, g.release_date, g.rating, g.background_image
+                ORDER BY g.embedding <=> $2::vector
+                LIMIT 20
+            ) as top_games 
+            ORDER BY RANDOM() 
+            LIMIT 1`
+
+            const result = await pool.query(selectQuery, [userId, testProfileVector])
+            if (result.rows.length === 0) {
+                return res.status(404).json({Message: 'No more games('})
+            }
+            game = result.rows[0]
+        }
+        
+        // Return games when user swipes without any likes
+        else if (checkResult.rows[0].count === '0') {
             const selectQuery = `SELECT * FROM (
                 SELECT 
                     g.id,
@@ -95,7 +161,8 @@ router.get('/api/games/swipe', checkJwt, async (req, res) => {
                 return res.status(404).json({Message: 'No more games('})
             }
             game = result.rows[0]
-        } else {
+            await addToImpressions(game.id, userId)
+        } else { //Return games when user has likes
             const selectLikesCountQuery = `SELECT 
                 COUNT(*) as likes_count
                 FROM interactions i
@@ -161,8 +228,8 @@ router.get('/api/games/swipe', checkJwt, async (req, res) => {
                 return res.status(404).json({Message: 'No more games('})
             }
             game = result.rows[0]
+            await addToImpressions(game.id, userId)
         }
-        await addToImpressions(game.id, userId)
         return res.status(200).json(game)
     } catch(error) {
         console.log(error)
