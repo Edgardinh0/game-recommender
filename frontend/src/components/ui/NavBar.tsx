@@ -35,12 +35,14 @@ export default function NavBar() {
         (
             <>
                 <header className="sticky top-0 z-30 flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-3">
-                    <button
+                    <motion.button
                         onClick={() => setIsOpen(true)}
                         className="custom-btn"
+                        whileHover={{ y: -1 }}
+                        whileTap={{ y: 2 }}
                     >
                         {">"}
-                    </button>
+                    </motion.button>
                     <span className="text-sm font-medium text-zinc-400">
                         {location.pathname === '/library' ? 'Library' : 'Get Games'}
                     </span>
@@ -59,21 +61,22 @@ export default function NavBar() {
                     )}
                 </AnimatePresence>
 
-                {/* Always-mounted Drawer + Attached Toggle Button */}
+                {/* Always-mounted Drawer*/}
                 <motion.aside
                     initial={false}
                     animate={{ x: isOpen ? 0 : "-100%" }}
                     transition={{ type: "spring", stiffness: 350, damping: 35 }}
-                    className="fixed inset-y-0 left-0 z-49 flex w-64 flex-col items-center gap-15 bg-zinc-950 p-5"
+                    className="fixed inset-y-0 left-0 z-49 flex w-64 flex-col items-center gap-15 border-r bg-zinc-950 p-5"
                 >
                     {/* Button attached to the right edge of the drawer */}
-                    {isOpen && <button
+                    <motion.button
                         onClick={() => setIsOpen((prev) => !prev)}
-                        className="absolute top-4 left-full ml-2 z-51 custom-btn"
+                        className="self-end ml-2 z-51 custom-btn"
+                        whileHover={{ y: -1 }}
+                        whileTap={{ y: 2 }}
                     >
-                        {isOpen ? "<" : ">"}
-                    </button>
-                    }
+                        {"<"}
+                    </motion.button>
                     <span className="text-xl">Welcome back, {username}!</span>
 
                     {location.pathname === "/" && (
@@ -102,7 +105,7 @@ export default function NavBar() {
                     >
                         Get Games
                     </motion.button>
-                )}
+                    )}
 
                 <motion.button
                     whileHover={{ y: -1 }}
