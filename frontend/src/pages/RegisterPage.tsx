@@ -8,6 +8,7 @@ import { Link } from '@tanstack/react-router'
 import type { AxiosError } from 'axios'
 import { useNavigate } from '@tanstack/react-router'
 import cn from '../utils/cn.ts'
+import { motion } from 'motion/react'
 
 const RegisterUserSchema = z.object({
         username: z.string()
@@ -68,7 +69,7 @@ export default function RegisterPage() {
         
     return (
         <div className='flex flex-col items-center justify-center min-h-screen'>
-            <form className='gap-2 flex flex-col w-1/2 md:w-1/3 mb-3 border p-4' onSubmit={handleSubmit(onSubmit)}>
+            <form className='gap-2 flex flex-col w-1/2 md:w-1/3 mb-3 border-2 p-4' onSubmit={handleSubmit(onSubmit)}>
                 <div className='flex flex-col gap-1'>
                     <input {...register('username')} type='text' placeholder='username' className='placeholder-zinc-400 border rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-violet-600'></input>
                     <div className={cn('text-red-600 min-h-6', {'opacity-0': !formState.errors.username})}>{formState.errors.username?.message}</div>
@@ -82,14 +83,14 @@ export default function RegisterPage() {
                     <div className={cn('text-red-600 min-h-6', {'opacity-0': !formState.errors.confirmPassword})}>{formState.errors.confirmPassword?.message}</div>
                 </div>
                 <div className='flex flex-col gap-1'>
-                    <button type='submit' className='custom-btn'>Register</button>
+                    <motion.button type='submit' className='custom-btn' whileHover={{ y: -1 }} whileTap={{ y: 2 }}>Register</motion.button>
                     <div className={cn('text-red-600 min-h-6', {'opacity-0': !serverError})}>Internal server error</div>
                 </div>
             </form>
             <div className='flex flex-col items-center gap-3'>
                 <span>Already registered? Log in</span>
                 <Link to='/login'>
-                    <button className='custom-btn'>Log in</button>
+                    <motion.button className='custom-btn' whileHover={{ y: -1 }} whileTap={{ y: 2 }}>Log in</motion.button>
                 </Link>
             </div>
         </div>
