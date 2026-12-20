@@ -6,10 +6,33 @@ import Loading from "../components/ui/Loading"
 import QuestionCard from "../components/ui/QuestionCard"
 import api from "../api/client"
 import { useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
+
+const variants = {
+    initial: (changeQuestionDirection: 'prev' | 'next') => {
+        switch(changeQuestionDirection) {
+            case 'prev':
+                return {y: -10, opacity: 0}
+            case 'next':
+                return {y: 10, opacity: 0}
+        }
+    },
+    animate: {y: 0, opacity: 1},
+    exit: (changeQuestionDirection: 'prev' | 'next') => {
+        switch(changeQuestionDirection) {
+            case 'prev':
+                return {y: 10, opacity: 0}
+            case 'next':
+                return {y: -10, opacity: 0}
+        }
+    },
+}
 
 export default function QuestionsPage() {
     
     const [testActive, setTestActive] = useState(false)
+
+    const [changeQuestionDirection, setChangeQuestionDirections] = useState<'prev' | 'next'>('next')
     
     const navigate = useNavigate({from: '/questions'})
 
@@ -40,10 +63,12 @@ export default function QuestionsPage() {
 
     function getNextQuestion(questionId: number, rating: number) {
         setAnswer(questionId, rating)
+        setChangeQuestionDirections('next')
         nextQuestion()
     }
 
     function getPreviousQuestion() {
+        setChangeQuestionDirections('prev')
         prevQuestion()
     }
 
@@ -72,7 +97,12 @@ export default function QuestionsPage() {
         {!testActive && <button className="custom-btn" onClick={() => setTestActive(true)}>Start the Test</button>}
         {isLoading && <Loading />}
         {isError && <div>Error</div>}
-        {testActive && <span className="text-zinc-100 text-xl">Question {currentQuestion + 1} out of {totalQuestions + 1}</span>}
+        {testActive && <span className="text-zinc-100 text-xl">Question{" "}
+            <AnimatePresence mode='popLayout' custom={changeQuestionDirection}>
+                <motion.span key={currentQuestion} transition={{duration: 0.2, ease: 'easeOut'}} custom={changeQuestionDirection} variants={variants} initial='initial' animate='animate' exit='exit' className="inline-block">{currentQuestion + 1}</motion.span> 
+            </AnimatePresence>
+            {" "}out of {totalQuestions + 1}
+        </span>}
         {testActive && <span className="text-zinc-100 text-center">Choose between 1 and 5, where 1 - not at all, and 5 - absolutely</span>}
         {testActive && data && <QuestionCard totalQuestions={totalQuestions} answers={answers} question={question} currentQuestion={currentQuestion} questionId={questionId} getNextQuestion={getNextQuestion} getPrevQuestion={getPreviousQuestion} submitAnswers={submitAnswers}/>}
        </>

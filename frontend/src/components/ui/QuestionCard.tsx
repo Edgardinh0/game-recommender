@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useEffect } from "react"
 import { useQuestionStore } from "../../stores/QuestionStore"
+import { motion } from "motion/react"
 
 type Questions = {
     totalQuestions: number,
@@ -38,15 +39,15 @@ export default function QuestionCard(props: Questions) {
                 ))}
             </div>
             <div className="flex justify-center w-3/4 gap-20 md:gap-40">
-                {currentQuestion !== 0 && <button className="custom-btn w-25" onClick={() => {
+                {currentQuestion !== 0 && <motion.button className="custom-btn w-25" whileHover={{ y: -1 }} whileTap={{ y: 2 }} onClick={() => {
                         getPrevQuestion()
                         }
                     }
                     >
                         Previous
-                    </button>}
+                    </motion.button>}
 
-                <button disabled={answer === 0} className='custom-btn disabled:cursor-not-allowed w-25' onClick={() => {
+                <motion.button disabled={answer === 0} className='custom-btn disabled:cursor-not-allowed w-25' whileHover={{ y: -1 }} whileTap={{ y: 2 }} onClick={() => {
                             if (currentQuestion === totalQuestions) {
                                 setAnswer(questionId, answer)
                                 submitAnswers()
@@ -57,7 +58,7 @@ export default function QuestionCard(props: Questions) {
                     }
                     >
                         {currentQuestion === totalQuestions ? 'Finish the Test' : 'Next'}
-                </button>
+                </motion.button>
             </div>
         </div>
     )
