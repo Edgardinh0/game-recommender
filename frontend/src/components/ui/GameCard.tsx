@@ -171,8 +171,8 @@ export default function GameCard({game, onLike, onDislike, removeLike, isPending
             <span className="text-zinc-100 md:text-xl">{game.tags}</span>
 
             {location.pathname === '/' && <div className="flex justify-evenly">
-                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onDislike} className="cursor-pointer"><BiSolidDislike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
-                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onLike} className="cursor-pointer"><BiSolidLike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
+                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onDislike} className="cursor-pointer border md:border-2 rounded-full p-3"><BiSolidDislike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
+                <motion.button whileHover={{ scale: 1.05, y: -2}} whileTap={{ scale: 0.95, y: 1}} onClick={onLike} className="cursor-pointer border md:border-2 rounded-full p-3"><BiSolidLike className="w-10 h-10 md:w-15 md:h-15"/></motion.button>
             </div>}
 
             {location.pathname === '/library' &&
