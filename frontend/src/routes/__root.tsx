@@ -3,6 +3,7 @@ import { useAuthStore } from '../stores/AuthStore'
 import { useUserInfoStore } from '../stores/UserInfoStore'
 import PageNotFound from '../components/ui/PageNotFound'
 import NavBar from '../components/ui/NavBar'
+import api from '../api/client'
 
 const RootLayout = () => {
   const location = useLocation()
@@ -17,18 +18,32 @@ const RootLayout = () => {
 }
 
 export const Route = createRootRoute({ 
-  beforeLoad: ({location}) => {
+  beforeLoad: async ({location}) => {
     const token = useAuthStore.getState().token
+
+    const updateToken = useAuthStore.getState().updateToken
 
     const testVector = useUserInfoStore.getState().testVector
 
     const isPublicRoute = location.pathname === '/login' || location.pathname === '/register'
 
+    let newToken
+
     if (!isPublicRoute && !token) {
-      throw redirect({to: '/login'})
+      try {
+        const refreshResponse = await api.post('/api/auth/refresh')
+
+        if (refreshResponse) {
+          updateToken(refreshResponse.data.token)
+          newToken = useAuthStore.getState().token
+          console.log('beforeLoad path:', location.pathname, 'token:', useAuthStore.getState().token)
+        }
+      } catch (error) {
+        throw redirect({to: '/login'})
+      }
     }
     
-    if (location.pathname !== '/questions' && token && !testVector) {
+    if (location.pathname !== '/questions' && newToken && !testVector) {
       throw redirect({to: '/questions'})
     }
   },

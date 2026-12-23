@@ -4,6 +4,7 @@ import { useAuthStore } from "../../stores/AuthStore"
 import { AnimatePresence, motion } from "motion/react"
 import useIsNotPhone from "../../hooks/useIsNotPhone"
 import { useState } from "react"
+import api from "../../api/client"
 
 
 export default function NavBar() {
@@ -16,11 +17,12 @@ export default function NavBar() {
     const {removeToken} = useAuthStore()
     const {clearUser, username} = useUserInfoStore()
     
-    const logout = () => {
+    const logout = async () => {
+        await api.post('/api/auth/logout')
         removeToken()
         clearUser()
         navigate({
-        to: '/login'
+            to: '/login'
         })
     }
 

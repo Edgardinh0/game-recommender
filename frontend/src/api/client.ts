@@ -25,6 +25,10 @@ api.interceptors.response.use(
         //save previous request
         const originalRequest = error.config
 
+        if (originalRequest.url.includes('/auth/refresh')) {
+            return Promise.reject(error)
+        }
+
         //check if we got error 401 and didnt repeat this request
         if(error.response?.status === 401 && !originalRequest._retry) {
             originalRequest._retry = true
@@ -36,7 +40,7 @@ api.interceptors.response.use(
 
                 const newAccessToken = refreshResponse.data.token
 
-                const {updateToken} = useAuthStore()
+                const updateToken = useAuthStore.getState().updateToken
 
                 updateToken(newAccessToken)
 
@@ -45,7 +49,7 @@ api.interceptors.response.use(
 
                 return api(originalRequest)
             } catch (refreshError) {
-                const {removeToken} = useAuthStore()
+                const removeToken = useAuthStore.getState().removeToken
 
                 removeToken()
                 

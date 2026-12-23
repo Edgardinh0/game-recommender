@@ -30,7 +30,6 @@ export default function MainPage() {
     
     async function getGame() {
         const result = await api.get('/api/games/swipe')
-        console.log(result.data)
         return result.data
     } 
     

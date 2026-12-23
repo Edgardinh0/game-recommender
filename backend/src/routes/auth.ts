@@ -69,7 +69,7 @@ router.post('/api/auth/login', async(req, res) => {
 
         // Check that passwords match
         if (await bcrypt.compare(password, result.rows[0].password_hash)) {
-            //create access and refreshh tokens
+            //create access and refreshh tokens            
             const accessToken = jwt.sign({userId: result.rows[0].id, username: username}, process.env.JWT_SECRET as string)
             
             const refreshToken = jwt.sign({userId: result.rows[0].id, username: username}, process.env.JWT_REFRESH_SECRET as string)
@@ -97,7 +97,7 @@ router.get('/api/auth/me', checkJwt, (req, res) => {
     })
 })
 
-router.get('/api/auth/logout', checkJwt, (req, res) => {
+router.post('/api/auth/logout', (req, res) => {
     res.clearCookie('refreshToken', {path: '/'})
     return res.status(200).json({message: 'Successfully logged out'})
 })

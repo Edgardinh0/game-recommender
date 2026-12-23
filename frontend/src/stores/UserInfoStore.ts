@@ -16,7 +16,9 @@ export const useUserInfoStore = create<UserInfo>()(
             testVector: null,
             setUsername: (username: string) => set({username: username}),
             setTestVector: (testVector: string) => set({testVector: testVector}),
-            clearUser: () => set({username: null, testVector: null})
+            clearUser: () => {
+                set({username: null, testVector: null})
+            }
         }), 
         {
             name: 'user-info-storage'

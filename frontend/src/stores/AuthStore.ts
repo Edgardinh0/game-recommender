@@ -10,6 +10,8 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
         token: null,
         updateToken: (token: string) => set({token: token}),
-        removeToken: () => set({token: null})
+        removeToken: async () => {
+            set({token: null})
+        }
     })
 )

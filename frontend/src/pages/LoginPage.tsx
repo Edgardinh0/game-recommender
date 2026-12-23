@@ -50,7 +50,6 @@ export default function LoginPage() {
     const mutation = useMutation({
         mutationFn: loginUser,
         onSuccess: (data) => {
-            
             if (data) {
                 navigate({
                     to: '/'
@@ -63,7 +62,6 @@ export default function LoginPage() {
         },
         onError: (error: AxiosError<{ error?: string }>) => {
             if (error.response) {
-                console.log(error.response.data.error)
                 const serverMessage = error.response.data.error || 'Authorization Error'
                 setError('username', {type: 'custom', message: serverMessage})
             } else if (error.request) {
