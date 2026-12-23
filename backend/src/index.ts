@@ -7,15 +7,16 @@ import authRoutes from './routes/auth.js'
 import interactionRoutes from './routes/interact.js'
 import usersRouter from './routes/users.js'
 import questionsRouter from './routes/questions.js'
-import { loadGames } from "../scripts/load-games.js";
-
+import cookieParser from 'cookie-parser'
 
 
 const app: Express = express()
 const port = process.env.PORT || 3000   
 
+
 app.use(cors())
 app.use(express.json())
+app.use(cookieParser(process.env.COOKIE_SECRET))
 app.use(similarRoutes)
 app.use(authRoutes)
 app.use(interactionRoutes)

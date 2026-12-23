@@ -69,8 +69,18 @@ router.post('/api/auth/login', async(req, res) => {
 
         // Check that passwords match
         if (await bcrypt.compare(password, result.rows[0].password_hash)) {
-            const token = jwt.sign({userId: result.rows[0].id, username: username}, process.env.JWT_SECRET as string)
-            return res.json({token: token, user: {username: username, userId: result.rows[0].id, test_profile_vector: result.rows[0].test_profile_vector}})
+            //create access and refreshh tokens
+            const accessToken = jwt.sign({userId: result.rows[0].id, username: username}, process.env.JWT_SECRET as string)
+            
+            const refreshToken = jwt.sign({userId: result.rows[0].id, username: username}, process.env.JWT_REFRESH_SECRET as string)
+            
+            //put refresh token into cookie
+            res.cookie('refreshToken', refreshToken, {
+                maxAge: 604800000,
+                httpOnly: true,
+                sameSite: 'lax'
+            })
+            return res.json({token: accessToken, user: {username: username, userId: result.rows[0].id, test_profile_vector: result.rows[0].test_profile_vector}})
         } else {
             return res.status(401).json({error: 'Invalid password'})
         }
@@ -82,8 +92,43 @@ router.post('/api/auth/login', async(req, res) => {
 router.get('/api/auth/me', checkJwt, (req, res) => {
     res.json({
         message: 'You are authenticated',
-        userId: (req as any).userId
+        userId: (req as any).userId,
+        username: (req as any).username
     })
+})
+
+router.get('/api/auth/logout', checkJwt, (req, res) => {
+    res.clearCookie('refreshToken', {path: '/'})
+    return res.status(200).json({message: 'Successfully logged out'})
+})
+
+router.post('/api/auth/refresh', (req, res) => {
+    try {
+        const refreshToken = req.cookies.refreshToken
+        const decodedValue = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET as string)
+
+        if (decodedValue) {
+            const username = (decodedValue as any).username
+            const userId = (decodedValue as any).userId
+
+            const accessToken = jwt.sign({userId: userId, username: username}, process.env.JWT_SECRET as string)
+                
+            const newRefreshToken = jwt.sign({userId: userId, username: username}, process.env.JWT_REFRESH_SECRET as string)
+
+            //update refresh token into cookie
+            res.cookie('refreshToken', newRefreshToken, {
+                maxAge: 604800000,
+                httpOnly: true,
+                sameSite: 'lax'
+            })
+
+            return res.json({token: accessToken, user: {username: username, userId: userId}})
+        }
+
+    } catch (e) {
+        res.clearCookie('refreshToken', {path: '/'})
+        return res.status(401).json({message: 'Invalid or expired refresh token'})
+    }
 })
 
 export default router

@@ -15,6 +15,7 @@ export function checkJwt(req: Request, res: Response, next: NextFunction) {
 
         if (decodedValue) {
             (req as any).userId = (decodedValue as any).userId
+            (req as any).username = (decodedValue as any).username
             next()
         }
 
