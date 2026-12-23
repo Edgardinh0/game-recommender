@@ -106,7 +106,7 @@ export default function LibraryPage() {
 
     return (
         <>
-            <motion.div className="grid grid-cols-2 p-3 gap-2 md:grid-cols-3 md:gap-5 md:p-3" variants={containerVariants} initial='hidden' animate='visible'>
+            <motion.div className="grid grid-cols-2 p-3 gap-2 md:grid-cols-4 md:gap-5 md:p-3" variants={containerVariants} initial='hidden' animate='visible'>
                 {games.map((game) => (
                     <motion.div variants={itemVariants} key={game.id}>
                         <GameCardSmall showModal={() => showModal(game)} backgroundImage={game.background_image} title={game.title}/>
