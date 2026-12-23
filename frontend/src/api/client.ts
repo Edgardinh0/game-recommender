@@ -1,7 +1,6 @@
 import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { useAuthStore } from '../stores/AuthStore'
-import { redirect } from '@tanstack/react-router'
 
 const api: AxiosInstance = axios.create({
     baseURL: 'http://localhost:3000',
