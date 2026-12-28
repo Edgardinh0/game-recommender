@@ -10,7 +10,6 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "moduleResolution": "node16",
-    "exclude": ["node_modules", "dist", "scripts"]
+    "moduleResolution": "node16"
   }
 }
