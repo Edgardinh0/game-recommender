@@ -46,6 +46,8 @@ router.post('/api/auth/register', async (req, res) => {
             return res.status(409).json({error: 'Username already exists'})
         }
         console.log('Registration error')
+        console.log(error.message)
+        console.log(error.stack)
         res.status(500).json({error: 'Server error'})
     }
 })
@@ -85,6 +87,8 @@ router.post('/api/auth/login', async(req, res) => {
             return res.status(401).json({error: 'Invalid password'})
         }
     } catch(error: any) {
+        console.log('Login error', error.message)
+        console.log(error.stack)
         res.status(500).json({error: 'internal server error'})
     }
 })
