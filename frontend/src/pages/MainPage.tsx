@@ -62,7 +62,7 @@ export default function MainPage() {
     }
 
     return (
-        <div className="flex items-center justify-center relative">
+        <div className="flex items-center justify-center relative overflow-clip">
             <AnimatePresence mode="wait" custom={exitType}>
                 {!isFetching && data &&
                     <MotionGameCard 
