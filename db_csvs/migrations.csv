@@ -1,0 +1,12 @@
+id,name,applied_at
+1,001_create_migrations_table.sql,2026-10-07 18:46:46.137456
+2,002_add_pgvector.sql,2026-10-07 18:46:46.207852
+3,003_create_users_table.sql,2026-10-07 18:46:46.351401
+4,004_create_games_and_categories.sql,2026-10-07 18:46:46.387702
+5,005_create_interactions.sql,2026-10-07 18:46:46.491814
+6,006_create_motivators.sql,2026-10-07 18:46:46.543276
+7,007_alter_user_table.sql,2026-10-09 14:16:48.094535
+8,008_alter_motivators_table.sql,2026-10-19 17:54:25.199405
+9,009_alter_motivators_table.sql,2026-10-19 17:57:06.823401
+10,010_alter_motivator_profiles_constaint.sql,2026-10-19 18:03:48.97938
+11,011_add_media_tables.sql,2026-12-08 09:04:59.467248

@@ -24,3 +24,9 @@ yarn-debug.log*
 Thumbs.db
 
 ./backend/migrations
+./backend/scripts
+
+./db_csvs
+
+dump.sql
+schema.sql
