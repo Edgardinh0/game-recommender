@@ -32,7 +32,10 @@ app.get('/', (req, res) => {
     res.json('csac')
 })
 
-await runMigrations()
+if (process.env.NODE_ENV == 'development') {
+    await runMigrations()
+}
+    
 
 app.listen(port, () => {
     console.log('server is running')
