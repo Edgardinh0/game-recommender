@@ -15,7 +15,7 @@ const port = process.env.PORT || 3000
 
 
 app.use(cors({
-    origin: ['http://localhost:5173', 'https://game-recommender.netlify.app'],
+    origin: ['http://localhost:5173', 'https://mygamecrush.netlify.app'],
     credentials: true,
     methods: ['GET', 'POST', 'DELETE', 'PUT', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
